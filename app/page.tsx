@@ -1,65 +1,110 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { agents, Agent } from "@/lib/agents";
+import StatusBadge from "@/components/StatusBadge";
+import AgentFrame from "@/components/AgentFrame";
+import StockAnalysis from "@/components/StockAnalysis";
 
 export default function Home() {
+  const [active, setActive] = useState<Agent | null>(null);
+
+  const colorMap: Record<string, string> = {
+    blue: "border-blue-500 bg-blue-500/10 text-blue-400",
+    emerald: "border-emerald-500 bg-emerald-500/10 text-emerald-400",
+    purple: "border-purple-500 bg-purple-500/10 text-purple-400",
+  };
+
+  const hoverMap: Record<string, string> = {
+    blue: "hover:border-blue-500/60 hover:bg-blue-500/5",
+    emerald: "hover:border-emerald-500/60 hover:bg-emerald-500/5",
+    purple: "hover:border-purple-500/60 hover:bg-purple-500/5",
+  };
+
+  const tabActiveMap: Record<string, string> = {
+    blue: "border-b-2 border-blue-500 text-blue-400",
+    emerald: "border-b-2 border-emerald-500 text-emerald-400",
+    purple: "border-b-2 border-purple-500 text-purple-400",
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-950 text-white flex flex-col">
+      {/* Top bar */}
+      <header className="shrink-0 border-b border-gray-800 px-6 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="text-xl">🤖</span>
+          <span className="font-semibold text-white">Agent Hub</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        {active && (
+          <div className="flex items-center gap-4">
+            {agents.map((a) => (
+              <button
+                key={a.id}
+                onClick={() => setActive(a)}
+                className={`pb-1 text-sm font-medium transition-colors ${
+                  active.id === a.id
+                    ? tabActiveMap[a.color]
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {a.icon} {a.name}
+              </button>
+            ))}
+            <button
+              onClick={() => setActive(null)}
+              className="text-gray-500 hover:text-white text-sm transition-colors"
+            >
+              ← Home
+            </button>
+          </div>
+        )}
+      </header>
+
+      {/* Body */}
+      {!active ? (
+        <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 gap-12">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold tracking-tight">Agent Hub</h1>
+            <p className="mt-2 text-gray-400 text-lg">
+              Your single entry point to all Claude agents
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-3xl">
+            {agents.map((agent) => (
+              <button
+                key={agent.id}
+                onClick={() => setActive(agent)}
+                className={`text-left p-6 rounded-2xl border border-gray-800 transition-all duration-150 ${hoverMap[agent.color]} group`}
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <span className="text-3xl">{agent.icon}</span>
+                  <StatusBadge agentId={agent.id} />
+                </div>
+                <h2 className="font-semibold text-white mb-1">{agent.name}</h2>
+                <p className="text-xs text-gray-400 leading-relaxed">{agent.description}</p>
+                <div
+                  className={`mt-4 inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border ${colorMap[agent.color]}`}
+                >
+                  Open →
+                </div>
+              </button>
+            ))}
+          </div>
+        </main>
+      ) : (
+        <div className="flex-1 min-h-0">
+          {active.type === "stock" ? (
+            <StockAnalysis />
+          ) : (
+            <AgentFrame
+              url={active.url!}
+              agentId={active.id}
+              agentName={active.name}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          )}
         </div>
-      </main>
+      )}
     </div>
   );
 }

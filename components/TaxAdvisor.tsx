@@ -28,7 +28,8 @@ interface FormData {
   spouse_k401_traditional: number; spouse_k401_roth: number;
   spouse_ira_traditional: number; spouse_roth_ira: number; spouse_hsa: number;
   spouse_brokerage_value: number; spouse_brokerage_cost_basis: number;
-  spouse_brokerage_ltcg_pct: number; spouse_annual_us_income: number; spouse_rsu_vested_value: number;
+  spouse_brokerage_ltcg_pct: number; spouse_annual_us_income: number;
+  spouse_rsu_vested_value: number; spouse_espp_value: number; spouse_espp_cost_basis: number;
   plan_529: number; deferred_comp: number; stock_options_value: number; nro_balance: number;
   india_days_last_7_years: number; ss_quarters_earned: number;
   usd_inr_rate: number; annual_return_pct: number;
@@ -47,7 +48,8 @@ const DEFAULT: FormData = {
   spouse_k401_traditional: 0, spouse_k401_roth: 0,
   spouse_ira_traditional: 0, spouse_roth_ira: 0, spouse_hsa: 0,
   spouse_brokerage_value: 0, spouse_brokerage_cost_basis: 0,
-  spouse_brokerage_ltcg_pct: 0.70, spouse_annual_us_income: 0, spouse_rsu_vested_value: 0,
+  spouse_brokerage_ltcg_pct: 0.70, spouse_annual_us_income: 0,
+  spouse_rsu_vested_value: 0, spouse_espp_value: 0, spouse_espp_cost_basis: 0,
   plan_529: 0, deferred_comp: 0, stock_options_value: 0, nro_balance: 0,
   india_days_last_7_years: 60, ss_quarters_earned: 0,
   usd_inr_rate: 84, annual_return_pct: 7,
@@ -285,7 +287,7 @@ export default function TaxAdvisor() {
           <Field label="Savings + Checking"><Num field="savings_checking" form={form} setForm={setForm} /></Field>
         </Section>
 
-        <Section title="📈 Spouse's Brokerage & RSUs" defaultOpen={false}>
+        <Section title="📈 Spouse's Brokerage" defaultOpen={false}>
           <Field label="Spouse: Total Portfolio Value today"><Num field="spouse_brokerage_value" form={form} setForm={setForm} /></Field>
           <Field label="Spouse: Total Value − Total Profit"><Num field="spouse_brokerage_cost_basis" form={form} setForm={setForm} /></Field>
           <Field label="Spouse: % of profit held > 1 year">
@@ -293,7 +295,6 @@ export default function TaxAdvisor() {
               onChange={e => setForm({ ...form, spouse_brokerage_ltcg_pct: (parseFloat(e.target.value)||0)/100 })}
               className="w-full px-2.5 py-1.5 rounded bg-gray-800 border border-gray-700 text-white text-sm focus:outline-none focus:border-purple-500" />
           </Field>
-          <Field label="Spouse RSU Vested Value"><Num field="spouse_rsu_vested_value" form={form} setForm={setForm} /></Field>
         </Section>
 
         <Section title="🎓 Other Accounts" defaultOpen={false}>
@@ -309,13 +310,24 @@ export default function TaxAdvisor() {
           </Field>
         </Section>
 
-        <Section title="🏠 Real Estate & Equity Comp" defaultOpen={false}>
-          <Field label="US Home FMV"><Num field="us_home_fmv" form={form} setForm={setForm} /></Field>
-          <Field label="US Home Cost Basis"><Num field="us_home_cost_basis" form={form} setForm={setForm} /></Field>
-          <Field label="Years as Primary Residence"><Int field="us_home_years_primary" form={form} setForm={setForm} /></Field>
-          <Field label="RSU Vested Value"><Num field="rsu_vested_value" form={form} setForm={setForm} /></Field>
-          <Field label="ESPP Value"><Num field="espp_value" form={form} setForm={setForm} /></Field>
-          <Field label="ESPP Cost Basis"><Num field="espp_cost_basis" form={form} setForm={setForm} /></Field>
+        <Section title="🏠 Real Estate" defaultOpen={false}>
+          <Field label="Home value today (FMV)"><Num field="us_home_fmv" form={form} setForm={setForm} /></Field>
+          <Field label="Purchase price + major improvements (Cost Basis)"><Num field="us_home_cost_basis" form={form} setForm={setForm} /></Field>
+          <Field label="Years lived as primary residence"><Int field="us_home_years_primary" form={form} setForm={setForm} /></Field>
+        </Section>
+
+        <Section title="📦 RSU & ESPP — Your Equity Comp" defaultOpen={false}>
+          <div className="col-span-2 text-xs text-gray-500 -mt-1 mb-1">Vested RSUs and ESPP shares you currently hold</div>
+          <Field label="Your RSU Vested Value"><Num field="rsu_vested_value" form={form} setForm={setForm} /></Field>
+          <Field label="Your ESPP Value"><Num field="espp_value" form={form} setForm={setForm} /></Field>
+          <Field label="Your ESPP Cost Basis (what you paid)"><Num field="espp_cost_basis" form={form} setForm={setForm} /></Field>
+        </Section>
+
+        <Section title="📦 RSU & ESPP — Spouse's Equity Comp" defaultOpen={false}>
+          <div className="col-span-2 text-xs text-gray-500 -mt-1 mb-1">Spouse's vested RSUs and ESPP shares</div>
+          <Field label="Spouse RSU Vested Value"><Num field="spouse_rsu_vested_value" form={form} setForm={setForm} /></Field>
+          <Field label="Spouse ESPP Value"><Num field="spouse_espp_value" form={form} setForm={setForm} /></Field>
+          <Field label="Spouse ESPP Cost Basis (what spouse paid)"><Num field="spouse_espp_cost_basis" form={form} setForm={setForm} /></Field>
         </Section>
 
         <Section title="📊 Income & Assumptions">

@@ -241,6 +241,8 @@ class TaxProfileRequest(BaseModel):
     spouse_brokerage_ltcg_pct: float = 0.70
     spouse_annual_us_income: float = 0
     spouse_rsu_vested_value: float = 0
+    spouse_espp_value: float = 0
+    spouse_espp_cost_basis: float = 0
     plan_529: float = 0
     deferred_comp: float = 0
     stock_options_value: float = 0
@@ -286,6 +288,8 @@ def _build_tax_profile(req: TaxProfileRequest):
         spouse_brokerage_ltcg_pct=req.spouse_brokerage_ltcg_pct,
         spouse_annual_us_income=req.spouse_annual_us_income,
         spouse_rsu_vested_value=req.spouse_rsu_vested_value,
+        spouse_espp_value=req.spouse_espp_value,
+        spouse_espp_cost_basis=req.spouse_espp_cost_basis,
         plan_529=req.plan_529,
         deferred_comp=req.deferred_comp,
         stock_options_value=req.stock_options_value,

@@ -5,9 +5,17 @@ import { agents, Agent } from "@/lib/agents";
 import StatusBadge from "@/components/StatusBadge";
 import AgentFrame from "@/components/AgentFrame";
 import StockAnalysis from "@/components/StockAnalysis";
+import SectorDeepDive from "@/components/SectorDeepDive";
+import TaxAdvisor from "@/components/TaxAdvisor";
 
 export default function Home() {
   const [active, setActive] = useState<Agent | null>(null);
+  const [pendingTickers, setPendingTickers] = useState<string[]>([]);
+
+  function handleAnalyzeTickers(tickers: string[]) {
+    setPendingTickers(tickers);
+    setActive(agents.find((a) => a.id === "stock") ?? null);
+  }
 
   const colorMap: Record<string, string> = {
     blue: "border-blue-500 bg-blue-500/10 text-blue-400",
@@ -95,7 +103,14 @@ export default function Home() {
       ) : (
         <div className="flex-1 min-h-0">
           {active.type === "stock" ? (
-            <StockAnalysis />
+            <StockAnalysis
+              initialTickers={pendingTickers}
+              onTickersConsumed={() => setPendingTickers([])}
+            />
+          ) : active.type === "sector" ? (
+            <SectorDeepDive onAnalyze={handleAnalyzeTickers} />
+          ) : active.type === "tax" ? (
+            <TaxAdvisor />
           ) : (
             <AgentFrame
               url={active.url!}

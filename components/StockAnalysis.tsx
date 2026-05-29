@@ -17,8 +17,21 @@ interface Snapshot {
   created: number;
 }
 
-export default function StockAnalysis() {
-  const [tickers, setTickers] = useState("");
+interface Props {
+  initialTickers?: string[];
+  onTickersConsumed?: () => void;
+}
+
+export default function StockAnalysis({ initialTickers = [], onTickersConsumed }: Props) {
+  const [tickers, setTickers] = useState(initialTickers.join(" "));
+
+  // Apply incoming tickers whenever the parent pushes new ones
+  useEffect(() => {
+    if (initialTickers.length > 0) {
+      setTickers(initialTickers.join(" "));
+      onTickersConsumed?.();
+    }
+  }, [initialTickers.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   const [running, setRunning] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [lines, setLines] = useState<string[]>([]);

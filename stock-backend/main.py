@@ -148,6 +148,7 @@ def get_report(filename: str):
 
 class SectorResearchRequest(BaseModel):
     sector: str
+    create_dashboard: bool = True
 
 
 @app.get("/sector/ranking")
@@ -182,7 +183,7 @@ async def sector_research(req: SectorResearchRequest):
 
     def producer():
         try:
-            for event in run_sector_research(req.sector):
+            for event in run_sector_research(req.sector, create_dashboard=req.create_dashboard):
                 asyncio.run_coroutine_threadsafe(queue.put(event), loop).result()
         finally:
             asyncio.run_coroutine_threadsafe(queue.put(None), loop).result()
@@ -225,6 +226,7 @@ class TaxProfileRequest(BaseModel):
     us_home_fmv: float = 0
     us_home_cost_basis: float = 0
     us_home_years_primary: int = 0
+    us_home_mortgage_balance: float = 0
     rsu_vested_value: float = 0
     espp_value: float = 0
     espp_cost_basis: float = 0
@@ -247,8 +249,16 @@ class TaxProfileRequest(BaseModel):
     deferred_comp: float = 0
     stock_options_value: float = 0
     nro_balance: float = 0
+    spouse_h1b_start_year: int = 0
     india_days_last_7_years: int = 60
     ss_quarters_earned: int = 0
+    # Children
+    children_us_citizen: int = 0
+    children_india_citizen: int = 0
+    roth_contributions_basis: float = 0
+    # 401k strategy
+    k401_strategy: str = "sepp"
+    k401_sepp_split_pct: float = 0.30
     usd_inr_rate: float = 84.0
     annual_return_pct: float = 7.0
     run_scenarios: list = []
@@ -264,6 +274,7 @@ def _build_tax_profile(req: TaxProfileRequest):
     return TaxProfile(
         age=req.age, filing_status=req.filing_status, spouse_age=req.spouse_age,
         dependents=req.dependents, h1b_start_year=req.h1b_start_year,
+        spouse_h1b_start_year=req.spouse_h1b_start_year,
         departure_date=req.departure_date, us_state=req.us_state,
         india_state=req.india_state, retirement_age=req.retirement_age,
         k401_traditional=req.k401_traditional, k401_roth=req.k401_roth,
@@ -274,6 +285,7 @@ def _build_tax_profile(req: TaxProfileRequest):
         savings_checking=req.savings_checking,
         us_home_fmv=req.us_home_fmv, us_home_cost_basis=req.us_home_cost_basis,
         us_home_years_primary=req.us_home_years_primary,
+        us_home_mortgage_balance=req.us_home_mortgage_balance,
         rsu_vested_value=req.rsu_vested_value, espp_value=req.espp_value,
         espp_cost_basis=req.espp_cost_basis,
         annual_us_income=req.annual_us_income,
@@ -296,6 +308,11 @@ def _build_tax_profile(req: TaxProfileRequest):
         nro_balance=req.nro_balance,
         india_days_last_7_years=req.india_days_last_7_years,
         ss_quarters_earned=req.ss_quarters_earned,
+        children_us_citizen=req.children_us_citizen,
+        children_india_citizen=req.children_india_citizen,
+        roth_contributions_basis=req.roth_contributions_basis,
+        k401_strategy=req.k401_strategy,
+        k401_sepp_split_pct=req.k401_sepp_split_pct,
         usd_inr_rate=req.usd_inr_rate,
         annual_return_pct=req.annual_return_pct,
         run_scenarios=req.run_scenarios or [],
@@ -350,6 +367,55 @@ async def tax_advise(req: TaxProfileRequest):
             if chunk is None:
                 break
             yield f"data: {json.dumps({'text': chunk})}\n\n"
+        yield 'data: {"type":"done"}\n\n'
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+class TaxChatRequest(BaseModel):
+    profile: TaxProfileRequest
+    results: dict                  # full analysis result from /tax/analyze
+    messages: list[dict]           # [{role: "user"|"assistant", content: "..."}]
+
+
+@app.post("/tax/chat")
+async def tax_chat(req: TaxChatRequest):
+    import anthropic
+    import config as cfg
+    client = anthropic.Anthropic(api_key=cfg.ANTHROPIC_API_KEY)
+
+    # Summarise the results compactly so the context fits comfortably
+    results_json = json.dumps(req.results, default=str)
+
+    system = f"""You are a tax plan assistant embedded in a US→India H1B relocation tax advisor tool.
+The user has just run a tax analysis and is asking questions about THEIR specific report shown on screen.
+
+## Ground rules — MUST follow
+1. Answer ONLY using the report data provided in the JSON block below.
+2. Never invent numbers, rates, strategies, or rules that are not visible in the report.
+3. Never suggest external websites, advisors, articles, or data sources.
+4. If a question cannot be answered from the report data say exactly:
+   "That detail isn't in your current report. Try re-running the analysis with updated inputs."
+5. Be concise. Use bullet points and inline numbers from the report. Format amounts the same way the report does ($ for USD, ₹/Cr/L for INR).
+6. You may explain WHY a number is what it is (e.g. why SEPP avoids the 10% penalty), as long as the explanation is grounded in the report.
+
+## User profile snapshot
+- Departure: {req.profile.departure_date}  |  State: {req.profile.us_state}  |  Age: {req.profile.age}  |  Filing: {req.profile.filing_status}
+- Annual US income: ${req.profile.annual_us_income:,.0f}  |  USD/INR rate: {req.profile.usd_inr_rate}
+
+## Full report data (JSON)
+{results_json}
+"""
+
+    def stream():
+        with client.messages.stream(
+            model="claude-sonnet-4-6",
+            max_tokens=1024,
+            system=system,
+            messages=req.messages,
+        ) as s:
+            for text in s.text_stream:
+                yield f"data: {json.dumps({'text': text})}\n\n"
         yield 'data: {"type":"done"}\n\n'
 
     return StreamingResponse(stream(), media_type="text/event-stream")

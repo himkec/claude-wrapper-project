@@ -61,8 +61,9 @@ export default function SectorDeepDive({ onAnalyze }: Props) {
   const [subsectors, setSubsectors] = useState<Subsector[]>([]);
   const [subsLoading, setSubsLoading] = useState(false);
 
-  const [input, setInput] = useState("");
-  const [forceFresh, setForceFresh] = useState(false);
+  const [input,           setInput]           = useState("");
+  const [forceFresh,      setForceFresh]      = useState(false);
+  const [createDashboard, setCreateDashboard] = useState(false);
 
   const [streaming, setStreaming] = useState(false);
   const [textLines, setTextLines] = useState<string[]>([]);
@@ -139,7 +140,7 @@ export default function SectorDeepDive({ onAnalyze }: Props) {
       const res = await fetch(`${BACKEND}/sector/research`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sector }),
+        body: JSON.stringify({ sector, create_dashboard: createDashboard }),
         signal: abortRef.current.signal,
       });
 
@@ -335,7 +336,19 @@ export default function SectorDeepDive({ onAnalyze }: Props) {
           )}
         </div>
 
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-5 mb-3">
+          <label className="flex items-center gap-1.5 text-xs text-gray-400 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={createDashboard}
+              onChange={(e) => setCreateDashboard(e.target.checked)}
+              className="accent-emerald-500"
+            />
+            <span>
+              Create interactive dashboard
+              <span className="text-gray-600 ml-1">(slower — generates HTML viz)</span>
+            </span>
+          </label>
           <label className="flex items-center gap-1.5 text-xs text-gray-400 cursor-pointer select-none">
             <input
               type="checkbox"

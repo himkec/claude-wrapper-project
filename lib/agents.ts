@@ -1,4 +1,4 @@
-export type AgentType = "iframe" | "stock" | "sector" | "tax";
+export type AgentType = "iframe" | "stock" | "sector" | "tax" | "influencer" | "instagram";
 
 export interface Agent {
   id: string;
@@ -38,6 +38,34 @@ export const agents: Agent[] = [
     color: "purple",
     type: "tax",
     port: 8080,
+  },
+  {
+    id: "influencer",
+    name: "Influencer Analyzer",
+    description: "Validate YouTube finfluencer picks: extract stock recommendations, verify entry/target prices against real data, and calculate channel win rate & ROI",
+    icon: "🎯",
+    color: "amber",
+    type: "influencer",
+    port: 8080,
+  },
+  {
+    id: "instagram",
+    name: "Instagram Analyzer",
+    description: "Analyze Instagram finfluencer posts for stock picks and validate entry/target prices against real market data",
+    icon: "📸",
+    color: "rose",
+    type: "instagram",
+    port: 8080,
+  },
+  {
+    id: "fitness",
+    name: "Fitness Trainer",
+    description: "Personalized workout plan wizard — goal, equipment, schedule, and injury-safe programming in minutes",
+    icon: "💪",
+    color: "green",
+    type: "iframe",
+    url: "http://localhost:3200",
+    port: 3200,
   },
   {
     id: "options",

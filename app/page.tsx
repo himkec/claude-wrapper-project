@@ -7,6 +7,8 @@ import AgentFrame from "@/components/AgentFrame";
 import StockAnalysis from "@/components/StockAnalysis";
 import SectorDeepDive from "@/components/SectorDeepDive";
 import TaxAdvisor from "@/components/TaxAdvisor";
+import InfluencerAnalysis from "@/components/InfluencerAnalysis";
+import InstagramAnalysis from "@/components/InstagramAnalysis";
 
 export default function Home() {
   const [active, setActive] = useState<Agent | null>(null);
@@ -18,21 +20,30 @@ export default function Home() {
   }
 
   const colorMap: Record<string, string> = {
-    blue: "border-blue-500 bg-blue-500/10 text-blue-400",
+    blue:    "border-blue-500 bg-blue-500/10 text-blue-400",
     emerald: "border-emerald-500 bg-emerald-500/10 text-emerald-400",
-    purple: "border-purple-500 bg-purple-500/10 text-purple-400",
+    purple:  "border-purple-500 bg-purple-500/10 text-purple-400",
+    amber:   "border-amber-500 bg-amber-500/10 text-amber-400",
+    rose:    "border-rose-500 bg-rose-500/10 text-rose-400",
+    green:   "border-green-500 bg-green-500/10 text-green-400",
   };
 
   const hoverMap: Record<string, string> = {
-    blue: "hover:border-blue-500/60 hover:bg-blue-500/5",
+    blue:    "hover:border-blue-500/60 hover:bg-blue-500/5",
     emerald: "hover:border-emerald-500/60 hover:bg-emerald-500/5",
-    purple: "hover:border-purple-500/60 hover:bg-purple-500/5",
+    purple:  "hover:border-purple-500/60 hover:bg-purple-500/5",
+    amber:   "hover:border-amber-500/60 hover:bg-amber-500/5",
+    rose:    "hover:border-rose-500/60 hover:bg-rose-500/5",
+    green:   "hover:border-green-500/60 hover:bg-green-500/5",
   };
 
   const tabActiveMap: Record<string, string> = {
-    blue: "border-b-2 border-blue-500 text-blue-400",
+    blue:    "border-b-2 border-blue-500 text-blue-400",
     emerald: "border-b-2 border-emerald-500 text-emerald-400",
-    purple: "border-b-2 border-purple-500 text-purple-400",
+    purple:  "border-b-2 border-purple-500 text-purple-400",
+    amber:   "border-b-2 border-amber-500 text-amber-400",
+    rose:    "border-b-2 border-rose-500 text-rose-400",
+    green:   "border-b-2 border-green-500 text-green-400",
   };
 
   return (
@@ -111,6 +122,10 @@ export default function Home() {
             <SectorDeepDive onAnalyze={handleAnalyzeTickers} />
           ) : active.type === "tax" ? (
             <TaxAdvisor />
+          ) : active.type === "influencer" ? (
+            <InfluencerAnalysis />
+          ) : active.type === "instagram" ? (
+            <InstagramAnalysis />
           ) : (
             <AgentFrame
               url={active.url!}

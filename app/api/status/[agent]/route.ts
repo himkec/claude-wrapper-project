@@ -8,8 +8,13 @@ export async function GET(
   const { agent: agentId } = await params;
   const agent = agents.find((a) => a.id === agentId);
 
-  if (!agent || !agent.port) {
+  if (!agent) {
     return NextResponse.json({ running: false });
+  }
+
+  // Agents served entirely within Next.js (no external backend) are always available
+  if (!agent.port) {
+    return NextResponse.json({ running: true });
   }
 
   // Stock agent has its own backend port
